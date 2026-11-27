@@ -1,0 +1,52 @@
+#####LACP Configuration Sim####
+
+
+1. Configure an LACP EtherCHannel and number it as 44; configure it between switches SW1 and SW2 using interfaces Ethernet0/0 and Ethernet0/1 on both sides.
+The LACP mode must match on both sides.
+
+@SW1, SW2 - configure LACP
+conf t
+int range e0/0-1
+channel-group 44 mode active
+no shut
+end
+
+2. Configure the EtherChannel as a trunk link.
+
+Since the interfaces between SW1 and SW2 is bundled within the port-channel, we can apply the trunking config on the portchannel instead. If not
+
+conf t
+int e0/0
+switchport mode trunk
+end
+
+conf t 
+int e0/1
+switchport mode trunk
+end
+
+3. Configure the trunk link with 802.1q tags
+
+@SW1, SW2 - configure EtherChannel as trunk link and with 802.1q tags
+conf t
+int port-channel 44
+switchport trunk encapsulation dot1q
+switchport mode trunk
+end
+
+4. Configure VLAN 'MONITORING' as the untagged vlan of the EtherChannel.
+
+by doing
+-sh vlan brief
+we know that vlan 'MONITORING' is vlan 746. Therefore.
+
+@SW1, SW2 - set vlan 'MONITORING' as untagged
+conf t
+int port-channel 44
+switchport trunk native vlan 746
+end
+
+
+
+
+

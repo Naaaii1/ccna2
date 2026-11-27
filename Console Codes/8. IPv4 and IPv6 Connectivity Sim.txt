@@ -1,0 +1,96 @@
+####IPv4 and IPv6 Connectivity####
+
+
+Topology:
+
+R1 - 192.168.180.x/28
+   - 2001:db8:acca::1/64
+   - e0/1
+
+R2 - 192.168.180.x/28
+   - 2001:db8:acca::2/64
+   - e0/1
+
+For IPv4, use a /28 network from the 192.168.180.0/24 private range.
+/28 - 240,16i
+
+The network 192.168.180.0/28 is unavailable
+
+-192.168.180.0/28 - network add
+-192.168.180.16/28 - First usable address
+-192.168.180.31/28 - broadcast add
+-192.168.180.30/28 - last usable address
+
+For IPv6, use the first /64 subnet from the 2001:0db8:acca::/48 subnet.
+
+#################################
+
+1. Using e0/1 on routers R1 and R2, configure the next usable /28 from the 192.168.180.0/24 range.
+
+
+For IPv4, use a /28 network from the 192.168.180.0/24 private range.
+/28 - 240,16i
+
+The network 192.168.180.0/28 is unavailable
+-192.168.180.16/28 - network add
+-192.168.180.17/28 - First usable address
+-192.168.180.31/28 - broadcast add
+-192.168.180.30/28 - last usable address
+
+
+##The network 192.168.180.0/28 is unavailable.##
+
+2. For the IPv4 /28 subnet, router R1 must be configures with the first usable host address.
+
+@R1 - configure host first usable address
+conf t
+int e0/1
+ip add 192.168.180.17 255.255.255.240
+no shut
+end
+
+3. For the IPv4 /28 subnet, router R2 must be configured with the last usable host address
+
+@R2 - configure host last usable address
+conf t
+int e0/1
+ip add 192.168.180.30 255.255.255.240
+no shut
+end
+
+4. For the IPv6 /64 subnet, configure the routers with the IP addressing provided from the topology.
+
+**before a device can be configured for ipv6, need to enable unicast-routing**
+
+@R1 - Configure R1 with ip add, enable unicast-routing
+conf t
+ipv6 unicast-routing
+int e0/1
+ipv6 add 2001:db8:acca::1/64
+no shut
+end
+
+@R2 - Configure R2 with ip add, enable unicast-routing
+conf t
+ipv6 unicast-routing
+int e0/1
+ipv6 add 2001:db8:acca::2/64
+no shut
+end
+
+5. A ping must work between the routers on the IPv4 and IPv6 address ranges.
+
+@R1, R2 - ping
+ping 192.168.180.(17,30)
+ping 2001:db8:acca::(1,2)
+
+
+
+
+
+
+
+
+
+
+

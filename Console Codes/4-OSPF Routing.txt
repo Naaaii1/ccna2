@@ -1,0 +1,77 @@
+####OSPF Config####
+
+1. Configure R1 and R2 router IDS using the interface ip addresses from the link that is shared between them
+
+@R1 - config router ospf router-id
+conf t
+router ospf 1
+router-id 10.10.12.1
+end
+
+@R2 - config router ospf router-id
+conf t
+router ospf 1
+router-id 10.10.12.2
+end
+
+## When changing an OSPF enabled device's router ID, the changes won't take effect until the ospf process is cleared##
+
+@R1, R2 - clear ospf process
+clear ip ospf process
+yes
+
+@R1, R2 - show ip ospf
+sh ip ospf
+
+
+2. Configure the R2 link with a max value facing R1 and R3. R2 must become the DR. R1 and R3 link facing R2 must remain with the default OSPF config for DR election
+Verift the config after clearing the OSPF process
+
+@R2 - set R2 as DR to connected e of R1 and R3(e0/0 R1, e0/2 R3)
+conf t
+int e0/0
+ip ospf priority 255
+int e0/2
+ip ospf priority 255
+end
+
+@R2 - clear OSPF process
+clear ip ospf process
+yes
+
+@R1, R2, R3 -check
+sh ip ospf neigh
+
+3. Using a host wildcard mask, config all three routers to advertise their respective loopback1 networks.
+
+@R1 - advertise router LB1 network
+conf t
+router ospf 1
+network 192.168.1.1 0.0.0.0 area 0
+end
+
+@R2 - advertise router LB1 network
+conf t
+router ospf 1
+network 192.168.2.2 0.0.0.0 area 0
+end
+
+@R3 - advertise router LB1 network
+conf t
+router ospf 1
+network 192.168.3.3 0.0.0.0 area 0
+end
+
+@R1, R2, R3 - check
+sh ip route ospf
+
+4. Config the link between R1 and R3 to disable their ability to add other OSPF routers.
+
+##For R1 and R3 to not add other OSPF router, they need to be point-to-point link.##
+
+@R1, R3 - make R1 and R3 point-to-point link
+conf t
+int e0/1
+ip ospf network point-to-point
+end
+

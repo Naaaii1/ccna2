@@ -1,0 +1,94 @@
+######07.VLAN and Trunking Configuration Sim######
+
+Topology:
+SW1 - e0/2 - SW2
+    - e0/1 - Vlan 210 - 10.10.3.1
+
+SW2 - e0/2 - SW1
+    - e0/3 - SW3
+    - e0/1 - Vlan 110 - 10.10.2.1
+
+SW3 - e0/3 - SW2
+    - e0/0 - Vlan 110 - 10.10.2.2
+    - e0/1 - vlan 210 - 10.10.3.2
+
+VLAN 110 = MARKETING
+VLAN 210 = FINANCE
+
+1.Configure the VLANs on the designated switches and assign them as access ports to the interfaces connected to the pcs.
+
+** the vlans are required to be configured on their respective switches and permitted across any links between switches for security purposes. **
+
+** create VLANs only on switches that needs it based on the topology. **
+
+@SW1 - configure vlan connected to switch 1
+conf t
+vlan 210
+name FINANCE
+int e0/1
+switchport mode access
+switchport access vlan 210
+end
+
+##SW2 also need to configure VLAN FINANCE from SW3 so PC5 and PC6 can communicate
+@SW2 - configure vlans connected to switch 2.
+conf t
+vlan 110
+name MARKETING
+vlan 210
+name FINANCE
+int e0/1
+switchport mode access
+switchport access vlan 110
+end
+
+@SW3 - configure vlans connected to SW3
+conf t
+vlan 110
+name MARKETING
+vlan 210
+name FINANCE
+int e0/0
+switchport mode access
+switchport access vlan 110
+int e0/1
+switchport mode access
+switchport access vlan 210
+end
+
+
+2. Configure the e0/2 interface on SW1 and SW2 as 802.1q trunks with only the required VLANs permitted.
+
+##Allow VLAN FINANCE to pass through SW1 and SW2 so that PC5 and PC6, which is on the same VLAN, can communicate. ##
+
+@SW1, SW2 - enable trunk encap and allow vlan 210
+conf t
+int e0/2
+switchport trunk encapsulation dot1q
+switchport mode trunk
+switchport trunk allowed vlan 210
+end
+
+
+
+3. Configure the e0/3 interfaces on Sw2 and SW3 as 803.1q trunks with only the required VLANs permitted
+
+## Allow VLAN FINANCE and MARKETING to pass through SW2 and SW3 so that pc3 and pc4 and pc5 and pc6, which is on the same vlan, can communicate. ##
+
+@SW2, SW3 - enable trunk encap and allow vlan 110, 210
+conf t
+int e0/3
+switchport trunk encapsulation dot1q
+switchport mode trunk
+switchport trunk allowed vlan 110,210
+end
+
+
+** To check if it is working, ping pc5 from pc6 and vice versa, pc3 and pc4 vice versa **
+
+Don't forget to 
+@ALL configs
+copy run start
+wr
+wr mem
+

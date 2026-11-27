@@ -1,0 +1,44 @@
+####Static Routing and Config####
+
+1. Configure static routing using host routes to establish connectivity from R3 to R1 LB add using ip 209.165.200.230
+
+
+@R3 - ip route for R2 to reach R1
+conf t
+ip route 192.168.1.1 255.255.255.255 209.165.200.229
+end
+
+@R1 - ip route for R2 to reach R3
+conf t
+ip route 209.165.200.228 255.255.255.255 209.165.200.226
+end
+
+@R2 - ip route for R1 LB to reach R3
+conf t
+ip route 192.168.1.1 255.255.255.255 209.165.200.225
+end
+
+@R3 - check
+ping 192.168.1.1
+
+
+2. Configure ipv4 default route on R2 destined for R4
+
+@R2 - configure default route for R4
+conf t
+ip route 0.0.0.0 0.0.0.0 209.165.202.130
+end
+
+3. Configure ipv6 default route on R2 destined for R4
+conf t
+ipv6 route ::/0 2001:db8:abcd::2
+end
+
+
+
+
+
+
+
+
+

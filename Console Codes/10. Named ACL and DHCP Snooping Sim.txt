@@ -1,0 +1,76 @@
+#####10.Named ACL and DHCP Snooping Sim#####
+
+1. Configure local account on GW1 with telnet access only on virtual ports 0-4. Use the ff info:
+-Username: wheel
+-Password: lock3path
+-Algorithm type: Scrypt
+-Privelege level: Exec mode
+
+@GW1 -config
+conf t
+username wheel privilege 15 algorithm-type scrypt secret lock3path
+line vty 0 4
+transport input telnet
+login local
+end
+
+*cannot use password since algo type is specified
+
+2. Configure and apply a NACL on GW1 to control network traffic from vlan10:
+-Name: CORP_ACL
+-Allow BOOTP and HTTPS
+-Restrict all other traffic and log the ingress interface, source MAC address, the packet's source and destination IP addresses, and ports.
+
+@GW1 - config
+conf t
+ip access-list extended CORP_ACL
+permit udp any any eq 67 (*permit DCHP)
+permit udp any any eq 68 (*permit BOOTP)
+permit tcp 10.10.10.0. 0.0.0.255 any eq 443 (*permit HTTPS, checked via sh ip route)
+deny ip 10.10.10.0 0.0.0.255 any log-input
+end
+
+**log-input logs the ff info:
+ - ingress interface
+ - source MAC address
+ - source IP address
+ - destination IP address
+ - source port
+ - destination port
+
+3. Configure DHCP Snooping on SW1:
+-Enable DHCP Snooping for VLAN10
+-Disable DHCP Option-82 data insertion
+-Enable DHCP Snooping MAC address verification
+-Enable trusted interfaces.
+
+
+@SW1 - enable DHCP snooping
+conf t
+ip dhcp snooping (*enalbe dhcp snooping)
+ip dhcp snooping vlan 10 (*enable dhcp snooping for vlan 10)
+no ip dhcp snooping information option (*disable dhcp option-82 data insertion)
+ip dhcp snooping verify mac-address (*enable dhcp snooping mac-address verif)
+end
+
+@SW1 - enable trusted int
+conf t
+int e0/1
+ip dhcp snooping trust
+int e0/2
+ip dhcp snooping trust
+end
+
+* trusted interfaces are interfaces connected to dhcp server and other switches
+
+@SW1 - verif
+sh ip dhcp snooping
+
+
+
+!!!!!SAVE!!!!!!!
+copy run start
+wr
+wr mem
+
+

@@ -1,0 +1,62 @@
+######06.Voice VLAN Config Sim#######
+
+1. Configure VLAN 100 named Compute and VLAN 200 named Telephony where required for each task.
+
+##Based on topology, VLAN 100, and VLAN 200 is connected to SW1, while SW2 is connected to VLAN available and VLAN 100.
+
+@SW1 - Configure vlans connected to sw1
+conf t
+vlan 100
+name Compute
+vlan 200
+name Telephony
+end
+
+@SW2 - Configure vlans connected to sw2
+conf t
+vlan 100
+name Compute
+end
+
+
+2. Configure Ethernet0/1 on SW2 to use the existing VLAN named Available.
+
+VLan available is connected to sw2 via e0/1.
+
+Since we do not know what vlan id is for vlan Available we use the cli with
+-sh vlan brief
+and it shows that vlan Available is vlan id 99. with this we can configure it by;
+
+@SW2 - Configure Sw2 to use existing VLAN Available
+conf t
+int e0/1
+switchport mode access
+switchport access vlan 99
+end
+
+3. Configure the connection between the switches using access ports.
+
+@SW1, SW2 - configure connection between switches (for e0/0)
+conf t
+int e0/0
+switchport mode access
+switchport access vlan 100
+end
+
+4. Configure Ethernet0/1 on SW1 using data and voice VLANS.
+
+@SW1 - configure e0/1 on SW1 using data and voice vlans
+conf t
+int e0/1
+switchport mode access
+switchport access vlan 100 - vlan compute
+switchport voice vlan 200 - vlan telephony
+end
+
+5. Configure Ethernet0/1 on SW2 so that the Cisco proprietary neigbor discovery protocol is turned off for the designated interface only.
+
+@SW2 - turn of CPNDP/CDP - Cisco Discovery Protocol
+conf t
+int e0/1
+no cdp enable
+end

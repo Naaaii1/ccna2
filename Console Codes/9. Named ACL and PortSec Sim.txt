@@ -1,0 +1,123 @@
+###9. Name ACL and PortSec Sim###
+
+Topology:
+
+INET net - 209.165.201.0/30
+
+R1 e0/1 net - 209.165.201.0/30
+   e0/0 net - 192.168.3.0/30
+
+SW101 e0/1 net - 192.168.3.0/30
+      e0/2 net - trunk
+      e0/0 net - vlan 100 - 192.168.100.10
+
+SW102 e0/2 net - trunk
+      e0/0 net - vlan 200 - 192.168.200.10
+
+P1 - e0/0 net - vlan 100 - 192.168.100.10
+
+P2 - e0/0 net - vlan 200 - 192.168.200.10
+
+###########################################################
+
+1. Configure a local account on SW101 with telnet access only on virtual ports 0-4. Use the ff info:
+User: support
+
+Pass: max2learn
+
+Privilage level: Exec mode
+
+####CLI#####
+@SW101 - config(use pass if said so, use secret if said so)
+conf t
+username support privilege 15 password max2learn
+end
+
+
+@SW101 - limit telnet access for only virtual ports 0-4(not all vty only to 4)
+conf t
+line vty 0 4
+transport input telnet (*limit telnet access)
+login local
+end
+
+@PC1 - verif
+telnet 192.168.100.1
+support
+max2learn
+
+2. Configure and apply a single NACL on SW101 using the FF:
+Name: ENT_ACL
+Restrict only PC2 on VLAN 200 from pinging PC1
+
+Allow only PC2 on VLAN 200 to telnet to Sw101
+
+Prevent all other devices from telnetting from VLAN 200
+
+Allow all other network traffic from VLAN 200
+
+############CLI#############
+@SW101 - check ip add of vlan 100
+sh ip int brief
+
+*ip of vlan 100 is 192.168.100.1/24
+
+@SW101 - configs
+conf t
+ip access-list extended ENT_ACL (*single acl)
+deny icmp host 192.168.200.10 host 192.168.100.10 (*PC2 on vlan 200 cant ping pc1)
+deny icmp host 192.168.200.10 host 192.168.100.10
+permit tcp host 192.168.200.10 any eq 23 (*only pc2 on vlan 200 telnet to SW101)
+deny tcp any any eq 23 (*prevent other devices from telnet)
+permit ip any any (*allow other network traffic from vlan 200)
+end
+
+@SW101 - apply acl on vlan for SVI since eth is trunked
+conf t
+int vlan 200
+ip access-group ENT_ACL in (acl applied inbound since we recieve traffic from vlan200)
+end
+
+@PC2 - verif(*pc2 cannot ping pc1)
+ping 192.168.100.10 (*must fail)
+telnet 192.168.100.1 (*must succeed)
+ping 192.168.100.1 (*must succeed)
+
+@SW102 - verif
+telnet 192.168.100.1 (*must fail)
+
+
+3. Configure security on interface Ethernet0/0 of SW102:
+
+-Set the maximum number of secure MAC addresses to four.
+
+-Drop packets with unknown source addresses until the number of secure MAC addresses drops below the configured maximum value. No notification action is required.
+
+-Allow secure MAC addresses to be learned dynamically.
+
+############CLI#############
+@SW102 - configs
+conf t
+int e0/0
+switchport port-security
+switchport port-security maximum 4 (*maximum of secure mac add to 4)
+switchport port-security violation protect (* drop packets with unknown source)
+switchport port-security mac-address sticky (*dynamic learning of mac add)
+end
+
+
+SAVE!!!!!
+copy run start
+wr
+wr mem
+
+
+
+
+
+
+
+
+
+
+

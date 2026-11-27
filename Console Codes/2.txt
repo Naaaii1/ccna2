@@ -1,0 +1,85 @@
+1. Configure Dynamic one-to-one address mapping,and create NAT pool
+######################
+@R2 - ACL
+conf t
+ip access-list standard XLATE
+permit 10.2.3.3
+permit 192.168.3.1
+permit 10.1.3.11
+end
+
+@R2 - create NAT pool
+conf t
+ip nat pool test_pool 10.10.10.1 10.10.10.254 netmask 255.255.255.0
+end
+
+@R2 - inside and outside NAT int
+conf t
+int e0/1
+ip nat inside
+exit
+int e0/1
+ip nat outside
+exit
+ip nat inside source list XLATE pool test_pool
+end
+
+
+2. Configure R3 to dynamically receive ip add on e0/2 from DHCP
+
+@R3 - dynamic receive ip add on e0/2 from DHCP
+conf t
+int e0/2
+no shut
+ip add dhcp
+end
+
+@R3 - check
+sh ip int brief
+
+@R1 - check
+sh ip dhcp binding
+
+
+
+3. Configure R1 as an NTP server and R2 as client using ip 10.1.2.1
+
+@R1 - configure as NTP server
+conf t
+ntp master 1
+end
+
+@R2 - configure as client
+conf t
+ntp server 10.1.2.1
+end
+
+@R2 - check
+sh ntp stat
+
+
+4. Configure SSH access from R1 to R3. Exclude access via other remote connection protocols using the user "root" and pass "s3cret" on R3 using RSA
+
+@R3 - configure SSH access R3
+conf t
+line vty 0 4
+transport input ssh
+login local
+end
+
+@Cisco Device - check vty lines
+sh run | s line
+
+@R3 - configure username and pass
+conf t
+username root password s3cret
+crypto key generate rsa modulus 1024
+end
+
+@R1 - check
+ssh -l root 10.1.3.11
+
+
+
+
+

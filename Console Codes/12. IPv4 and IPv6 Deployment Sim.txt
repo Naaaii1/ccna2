@@ -1,0 +1,85 @@
+### IPv4 and IPv6 Deployment Sim 1 ###
+
+Topology:
+
+SW101 - e0/0
+SW102 - e0/0
+
+Company plans to deploy 64 new sites.
+
+1. Subnet 10.30.64.0/19 (maximize number of hosts) using the third subnet.
+
+CAI method:
+Convert: 64 sites = 6 bits
+Add:6 bits + /19 = /25 4th octet, 128i
+Insert:
+
+10.30.64.0/25   - 1st
+10.30.64.128/25 - 2nd
+10.30.65.0/25   - 3rd - subnet used
+
+10.30.65.0 /25 - network ip
+10.30.65.1 /25 - first ip add
+10.30.65.126/25 - last ip add
+10.30.65.127/25 - broadcast ip 
+
+-Assign the first usable IP to e0/0 on SW101
+
+@SW101- configure ip
+conf t
+int e0/0
+no sw (*turn switchport to a routed port to receive ip)
+ip add 10.30.65.1 255.255.255.128
+no shut
+end
+
+-Assign the last usable IP to e0/0 on SW102
+
+@SW102 - configure ip
+conf t
+int e0/0
+no sw
+ip add 10.30.65.126 255.255.255.128
+no shut
+end
+
+2. Subnet 2001:db8::/56 (maximize number of hosts) using the third subnet.
+CAI Method:
+Convert: 64 hosts = 6 bits
+Add:/56 + 6 = /62 (*slash is up to /64 since this is IPv6)
+Insert:
+Expand the subnet
+2001:db8:0000:0000:0000
+/16  /32  /48  /64  /80
+increment pattern is 
+8i 4i 2i 1i = /62 is 4i since it is 2nd slot
+0  0  0  0
+2001:db8:0000:0000/62 - 1st subnet
+2001:db8:0000:0004/62 - 2nd subnet
+2001:db8:0000:0008/62 - 3rd subnet -subnet used
+2001:db8:0000:000c/62 - 4th subnet
+
+2001:db8:0:8::/62 - used both in SW101 & SW102
+
+-Assign an IPv6 GUA using a unique 64-bit interface identifier on e0/0 on SW101
+
+@SW101 - config ipv6
+conf t
+int e0/0
+ipv6 add 2001:db8:0:8::/62 eui-64 (*eui-64 is unique 64-bit inter identifier)
+end
+
+-Assign an IPv6 GUA using a unique 64-bit interface identifier on e0/0 on SW102
+
+@SW102 - config ipv6
+conf t
+int e0/0
+ipv6 add 2001:db8:0:8::/62 eui-64
+end
+
+
+
+!!!!!!!!!SAVE!!!!!!!!!!!
+copy run start
+wr
+wr mem
